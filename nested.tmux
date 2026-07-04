@@ -24,7 +24,15 @@ tmux bind -n "$down_keybind" \
 "set-environment \"$NESTED_COUNTER_ENV_NAME\" 1 ; "\
 "set key-table \"$NESTED_INACTIVE_TABLE_NAME\" ; "\
 'set prefix None ; '\
-"set status-style \"$inactive_status_style\""
+'run-shell " \
+    opt=\"$(tmux show -gqv @mode_indicator_nested_prompt)\"; \
+    if [ -z \"$opt\" ]; then \
+        tmux set status-style \"'"$inactive_status_style"'\"; \
+    else \
+        tmux set @mode_indicator_custom_prompt \"$opt\"; \
+        tmux set @mode_indicator_custom_mode_style \"bg=brightblack,fg=black\"; \
+    fi \
+"'
 tmux bind -T "$NESTED_INACTIVE_TABLE_NAME" "$down_keybind" \
 "run-shell 'tmux set-environment \"$NESTED_COUNTER_ENV_NAME\" \$(( \$(tmux show-environment \"$NESTED_COUNTER_ENV_NAME\" | cut -d = -f 2) + 1 ))' ; "\
 "send-keys \"$down_keybind\""
